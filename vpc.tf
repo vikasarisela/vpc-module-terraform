@@ -75,24 +75,24 @@ resource "aws_route_table_association" "frontend" {
 
 
 
-# resource "aws_nat_gateway" "this" {
-#   allocation_id = aws_eip.nat.id
-#   subnet_id     = aws_subnet.frontend[0].id
+resource "aws_nat_gateway" "this" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.frontend[0].id
 
-#   tags = {
-#     Name = "${local.common_name_suffix}-NAT"
-#   }
-#     depends_on = [aws_internet_gateway.gw]
+  tags = {
+    Name = "${local.common_name_suffix}-NAT"
+  }
+    depends_on = [aws_internet_gateway.gw]
 
-# }
+}
 
-# resource "aws_eip" "nat" {
-#   domain = "vpc"
+resource "aws_eip" "nat" {
+  domain = "vpc"
 
-#   tags = {
-#     Name = "${local.common_name_suffix}-EIP"
-#   }
-# }
+  tags = {
+    Name = "${local.common_name_suffix}-EIP"
+  }
+}
 
 
 #  Backend Route Table
@@ -100,10 +100,10 @@ resource "aws_route_table_association" "frontend" {
 resource "aws_route_table" "backend" {
   vpc_id = aws_vpc.main.id
 
-  # route {
-  # cidr_block    = "0.0.0.0/0"
-  # nat_gateway_id = aws_nat_gateway.this.id
-  # }
+  route {
+  cidr_block    = "0.0.0.0/0"
+  nat_gateway_id = aws_nat_gateway.this.id
+  }
    tags = merge(var.backend_route_table_tags,local.common_tags, {
     Name = "${local.common_name_suffix}-public"
   })
@@ -122,10 +122,10 @@ resource "aws_route_table_association" "backend" {
 resource "aws_route_table" "database" {
   vpc_id = aws_vpc.main.id
 
-  # route {
-  # cidr_block    = "0.0.0.0/0"    # destination
-  # nat_gateway_id = aws_nat_gateway.this.id   #target
-  # }
+  route {
+  cidr_block    = "0.0.0.0/0"    # destination
+  nat_gateway_id = aws_nat_gateway.this.id   #target
+  }
    tags = merge(var.database_route_table_tags,local.common_tags, {
     Name = "${local.common_name_suffix}-public"
   })
